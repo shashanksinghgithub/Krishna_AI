@@ -3,6 +3,8 @@ from fastapi.responses import PlainTextResponse
 from fastapi.middleware.cors import CORSMiddleware
 from groq import Groq
 import os
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 # =========================
 # CONFIG
@@ -48,6 +50,18 @@ Guide the user according to dharma, karma, discipline, courage and inner peace.
 # =========================
 # API ENDPOINT
 # =========================
+
+@app.get("/")
+async def home():
+    return FileResponse("index.html")
+
+@app.get("/listening.mp4")
+async def listening_video():
+    return FileResponse("listening.mp4")
+
+@app.get("/speaking.mp4")
+async def speaking_video():
+    return FileResponse("speaking.mp4")
 
 @app.get("/stream_krishna")
 async def stream_krishna(user_prompt: str):
