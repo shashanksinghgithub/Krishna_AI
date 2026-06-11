@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<title>Lord Krishna AI</title>
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    background:#f2f2f2;
+    text-align:center;
+    padding:20px;
+}
+
+.container{
+    width:95%;
+    margin:auto;
+}
+
+#video-container{
+    width:800px;
+    margin:auto;
+}
+
+video{
+    width:800px;
+    height:auto;
+    border-radius:20px;
+    box-shadow:0px 0px 20px rgba(0,0,0,0.2);
+}
+
+#answerBox{
+    width:800px;
+    margin:20px auto;
+    background:white;
+    min-height:100px;
+    max-height:250px;
+    overflow-y:auto;
+    border:1px solid #ccc;
+    border-radius:10px;
+    padding:15px;
+    text-align:left;
+}
+
+
+input{
+    width:70%;
+    padding:15px;
+    margin-top:15px;
+    font-size:16px;
+}
+
+button{
+    padding:15px;
+    font-size:16px;
+    cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🦚 Lord Krishna AI</h1>
+
+<div id="video-container">
+
+    <video
+        id="listeningVideo"
+        autoplay
+        muted
+        loop
+        playsinline>
+
+        <source src="listening.mp4" type="video/mp4">
+
+    </video>
+
+    <video
+        id="speakingVideo"
+        autoplay
+        muted
+        loop
+        playsinline
+        style="display:none;">
+
+        <source src="speaking.mp4" type="video/mp4">
+
+    </video>
+
+</div>
+
+<div id="answerBox">
+    नमस्ते वत्स। अपना प्रश्न पूछिए।
+</div>
+
+<br>
+
+<input
+    id="question"
+    placeholder="अपना प्रश्न लिखें..."
+>
+
+<button onclick="askKrishna()">
+भेजें
+</button>
+
+<button onclick="startListening()">
+🎤
+</button>
+
+</div>
+
+<script>
+
+const API_URL =
+"http://127.0.0.1:8000";
+
+const answerBox = document.getElementById("answerBox");
+
+const listeningVideo =
+document.getElementById("listeningVideo");
+
+const speakingVideo =
+document.getElementById("speakingVideo");
+
+// Preload voices
+window.speechSynthesis.getVoices();
+
+window.speechSynthesis.onvoiceschanged = () => {
+    window.speechSynthesis.getVoices();
+};
+
+function showListening(){
+
+    speakingVideo.style.display = "none";
+
+    listeningVideo.style.display = "block";
+
+}
+
+function showSpeaking(){
+
+    listeningVideo.style.display = "none";
+
+    speakingVideo.style.display = "block";
+
+}
+
+async function askKrishna(){
+
+    const question =
+    document.getElementById("question").value;
+
+    if(question.trim()===""){
+        return;
+    }
+
+
+    document.getElementById("question").value = "";
+
+    try{
+
+        const response =
+        await fetch(
+            API_URL +
+            "/stream_krishna?user_prompt=" +
+            encodeURIComponent(question)
+        );
+
+        const answer =
+        await response.text();
+
+        answerBox.innerHTML =
+        "<b>कृष्ण:</b><br><br>" + answer;
+
+        const krishnaText =
+        answer
+        .replace(/,/g,", ... ")
+        .replace(/\./g,". ... ");
+
+        speak(krishnaText);
+
+
+    }
+    catch(err){
+
+        console.log(err);
+
+        answerBox.innerHTML =
+        "<b>त्रुटि:</b> सर्वर से संपर्क नहीं हो पाया।";
+
+    }
+}
+
+function speak(text){
+
+    window.speechSynthesis.cancel();
+
+    const speech =
+    new SpeechSynthesisUtterance(text);
+
+    speech.lang = "hi-IN";
+
+    speech.rate = 0.9;
+
+    speech.pitch = 1;
+
+    const voices =
+    window.speechSynthesis.getVoices();
+
+    const bestVoice =
+        voices.find(v => v.name === "Google हिन्दी")
+        || voices.find(v => v.name === "Google UK English Male")
+        || voices[0];
+
+    speech.voice = bestVoice;
+
+    console.log("Using Voice:", bestVoice.name);
+
+    speech.onstart = function(){
+
+        showSpeaking();
+
+    };
+
+    speech.onend = function(){
+
+        showListening();
+
+    };
+
+    window.speechSynthesis.speak(speech);
+
+}
+
+
+document.getElementById("question")
+.addEventListener("keypress", function(e){
+
+    if(e.key === "Enter"){
+        askKrishna();
+    }
+
+});
+function startListening(){
+
+    showListening();
+
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if(!SpeechRecognition){
+
+        alert("Please use Chrome");
+
+        return;
+    }
+
+    const recognition =
+    new SpeechRecognition();
+
+    recognition.lang = "hi-IN";
+
+    recognition.start();
+
+    recognition.onresult =
+    function(event){
+
+        const text =
+        event.results[0][0].transcript;
+
+        document.getElementById("question").value =
+        text;
+
+        askKrishna();
+
+    };
+
+}
+
+showListening();
+
+</script>
+
+</body>
+</html>
