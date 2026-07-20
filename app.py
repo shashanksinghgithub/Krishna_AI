@@ -53,7 +53,7 @@ Guide the user according to dharma, karma, discipline, courage and inner peace.
 
 @app.get("/")
 async def home():
-    return FileResponse("index.html")
+    return FileResponse("index_english.html")
 
 @app.get("/listening.mp4")
 async def listening_video():
